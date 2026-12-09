@@ -36,7 +36,9 @@ pub(crate) fn read_received_text_from_record(
     if record.direction != "receive" {
         return Err(NekoDropError::Storage("只有接收记录能读取文本".to_string()));
     }
-    if !matches!(record.status.as_str(), "succeeded" | "done") {
+    // 传输历史当前只写入 completed / failed / cancelled；succeeded 与 done 没有写入点，
+    // 保留它们以兼容已有记录。前端（HistoryView / AppContext）同样把三者都当作成功。
+    if !matches!(record.status.as_str(), "completed" | "succeeded" | "done") {
         return Err(NekoDropError::Storage(
             "传输未成功完成，无法读取文本".to_string(),
         ));
